@@ -3,9 +3,26 @@ var doc=document, root=doc.documentElement;
 var sections=doc.querySelectorAll('.block'), navLinks=doc.querySelectorAll('.nav ul a'), navList=doc.querySelector('.nav ul');
 /* scroll reveal + current nav link */
 if('IntersectionObserver' in window){
+ var items=doc.querySelectorAll('.block .kicker,.block .section-head,.block .prose,.block .card,.block .note,.block .pub-stats,.block .filters,.block .year,.block .pub,.block .cv-sub,.block .timeline li');
+ var left=items.length;
+ function show(el,delay){
+  if(el.classList.contains('in')) return;
+  el.style.transitionDelay=delay+'ms';
+  el.classList.add('in'); left--;
+  setTimeout(function(){ el.style.transitionDelay=''; },delay+900);
+ }
  var reveal=new IntersectionObserver(function(entries){
-  entries.forEach(function(e){ if(e.isIntersecting){ e.target.classList.add('enter'); reveal.unobserve(e.target); } });
- },{rootMargin:'0px 0px -8% 0px'});
+  var n=0;
+  entries.forEach(function(e){ if(e.isIntersecting){ show(e.target,Math.min(n++,5)*80); reveal.unobserve(e.target); } });
+ },{rootMargin:'0px 0px -12% 0px'});
+ Array.prototype.forEach.call(items,function(el){ el.classList.add('rv'); reveal.observe(el); });
+ /* nothing may stay hidden at the very bottom of the page */
+ var foot=doc.querySelector('footer');
+ if(foot) new IntersectionObserver(function(entries){
+  if(!entries[entries.length-1].isIntersecting||!left) return;
+  var vh=window.innerHeight, n=0;
+  Array.prototype.forEach.call(items,function(el){ if(!el.classList.contains('in')&&el.getBoundingClientRect().top<vh) show(el,Math.min(n++,5)*80); });
+ }).observe(foot);
  var spy=new IntersectionObserver(function(entries){
   entries.forEach(function(e){
    if(!e.isIntersecting) return;
@@ -16,7 +33,7 @@ if('IntersectionObserver' in window){
    });
   });
  },{rootMargin:'-10% 0px -35% 0px'});
- Array.prototype.forEach.call(sections,function(s){ reveal.observe(s); spy.observe(s); });
+ Array.prototype.forEach.call(sections,function(s){ spy.observe(s); });
  var heroEl=doc.querySelector('.hero'); if(heroEl) spy.observe(heroEl);
 }else{ root.className=root.className.replace(/\bjs\b/,''); }
 
